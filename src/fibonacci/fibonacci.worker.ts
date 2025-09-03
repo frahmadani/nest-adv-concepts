@@ -7,8 +7,6 @@ function fib (n: number): number {
     return fib(n - 1) + fib(n - 2);
 }
 
-// listen for messages from the parent thread
-parentPort?.on("message", ({n, id}) => {
-    const result = fib(n);
-    parentPort?.postMessage({ result, id });
-});
+module.exports = (n: number) => {
+    return fib(n);
+}
