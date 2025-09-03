@@ -20,12 +20,14 @@ export class CoffeesService {
 
   async create(createCoffeeDto: CreateCoffeeDto) {
     // lazily load the rewards module
+    console.time(); // measure time start
     const rewardsModuleRef = await this.lazyModuleLoader.load(() => 
       import('../rewards/rewards.module').then((m) => m.RewardsModule)
     )
     // retrieve rewards service class reference
     const { RewardsService } = await import('../rewards/rewards.service');
     const rewardsService = rewardsModuleRef.get(RewardsService);
+    console.timeEnd(); // measure time end
     rewardsService.sendReward();
 
     return 'This action adds a new coffee';
