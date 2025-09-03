@@ -1,15 +1,14 @@
 import { Controller, Get, Query } from '@nestjs/common';
+import { FibonacciWorkerHost } from './fibonacci.worker-host';
 
 @Controller('fibonacci')
 export class FibonacciController {
+    constructor(private readonly fibonacciWorkerHost: FibonacciWorkerHost) {}
 
-  @Get()
-  fibonacci(@Query('n') n = 10) {
-    if (n < 2) {
-      return n;
+    @Get()
+    fibonacci(@Query('n') n = 10) {
+        return this.fibonacciWorkerHost.run(n);
     }
-    return this.fibonacci(n - 1) + this.fibonacci(n - 2);
-  }
 }
 
 // curl:
