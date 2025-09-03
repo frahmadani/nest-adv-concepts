@@ -1,10 +1,33 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { LazyModuleLoader } from '@nestjs/core';
 import { CreateCoffeeDto } from './dto/create-coffee.dto';
 import { UpdateCoffeeDto } from './dto/update-coffee.dto';
+import { Coffee } from './entities/coffee.entity';
+
+export const COFFEES_DATA_SOURCE = Symbol('COFFEES_DATA_SOURCE');
+
+export interface CoffeesDataSource {
+  [index: number]: Coffee;
+}
 
 @Injectable()
 export class CoffeesService {
-  create(createCoffeeDto: CreateCoffeeDto) {
+  constructor(
+    @Inject(COFFEES_DATA_SOURCE) dataSource: CoffeesDataSource,
+    // Inject dependency lazymoduleloader
+    private readonly lazyModuleLoader: LazyModuleLoader,
+  ) {}
+
+  async create(createCoffeeDto: CreateCoffeeDto) {
+    // lazily load the rewards module
+    const rewardsModuleRef = await this.lazyModuleLoader.load(() => 
+      import('../rewards/rewards.module').then((m) => m.RewardsModule)
+    )
+    // retrieve rewards service class reference
+    const { RewardsService } = await import('../rewards/rewards.service');
+    const rewardsService = rewardsModuleRef.get(RewardsService);
+    rewardsService.sendReward();
+
     return 'This action adds a new coffee';
   }
 
